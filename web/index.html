@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TigerOver — Overround &amp; Inteligência Artificial</title>
+  <link rel="icon" type="image/png" href="/assets/tigerover_face.png" />
+  <link rel="stylesheet" href="/vendor/remixicon/remixicon.css" />
+  <script src="/vendor/plotly.min.js"></script>
+  <style>
+    :root {
+      --bg: #0D0E12;
+      --sidebar: #14171E;
+      --card: #161922;
+      --card-2: #1B1F2A;
+      --border: #262A38;
+      --orange: #F83800;
+      --orange-glow: rgba(248, 56, 0, 0.36);
+      --amber: #FF9F43;
+      --emerald: #10B981;
+      --silver: #E5E7EB;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --gray-bar: #4B5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #2B3143 transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: #2B3143;
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--orange);
+    }
+    *::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 90% 8%, rgba(248, 56, 0, 0.13), transparent 36%),
+        radial-gradient(circle at 12% 92%, rgba(248, 56, 0, 0.08), transparent 34%);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------------- SIDEBAR ---------------- */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .brand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2px 0 14px 0;
+      margin-bottom: 10px;
+      background: transparent;
+      border: none;
+    }
+
+    .brand-box img {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--amber);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.90rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--orange) 0%, #DE3200 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px var(--orange-glow);
+    }
+
+    .nav-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-ico {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .sidebar-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .about-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 56, 0, 0.30);
+      background: linear-gradient(135deg, rgba(248, 56, 0, 0.12), rgba(27, 31, 42, 0.90));
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .about-btn:hover {
+      border-color: var(--orange);
+      background: linear-gradient(135deg, rgba(248, 56, 0, 0.22), rgba(27, 31, 42, 0.98));
+      transform: translateY(-1px);
+    }
+
+    .about-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(248, 56, 0, 0.22);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.08rem;
+      flex-shrink: 0;
+    }
+
+    .csv-download-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .csv-dl-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+
+    .csv-dl-card:hover {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.08);
+    }
+
+    .csv-dl-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .csv-dl-role {
+      font-size: 0.70rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-foot {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    /* ---------------- MAIN CONTENT ---------------- */
+    .main-area {
+      min-width: 0;
+      padding: 16px 22px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .main-area.agent-mode {
+      height: 100vh;
+      overflow: hidden;
+      padding-bottom: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      position: relative;
+      z-index: 35;
+      flex-shrink: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #FFFFFF;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    .filter-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pill i {
+      font-size: 0.98rem;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-btn:hover, .pill-btn.active-pop {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.10);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      display: inline-block;
+    }
+
+    .dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .popover-panel {
+      position: fixed;
+      width: 280px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #1B202C;
+      border: 1px solid rgba(248, 56, 0, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
+      z-index: 9999;
+      display: none;
+    }
+
+    .popover-panel.open { display: block; }
+
+    .quick-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(22, 25, 34, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+    }
+    .qf-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .qf-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+    .qf-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .qf-chip:hover {
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+    .qf-chip.active {
+      background: rgba(248, 56, 0, 0.16);
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .pop-actions {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.74rem;
+    }
+
+    .pop-link {
+      background: none;
+      border: none;
+      color: var(--amber);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.75rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 4px;
+      font-size: 0.83rem;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .check-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .check-item input { accent-color: var(--orange); width: 15px; height: 15px; }
+
+    .casa-logo-sm {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .casa-logo-md {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- DASHBOARD GRIDS ---------------- */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    #view-agente.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(150deg, #1A1E29 0%, #141720 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .kpi-main { min-width: 0; flex: 1; }
+    .kpi-head { display: flex; align-items: center; gap: 12px; }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FF6B35 0%, var(--orange) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 20px rgba(248, 56, 0, 0.42);
+      flex-shrink: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .kpi-val {
+      font-size: clamp(1.35rem, 2vw, 1.88rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-top: 8px;
+    }
+    .kpi-sub.warn { color: var(--amber); }
+
+    .kpi-spark {
+      width: 96px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .dash-row-mid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .dash-row-bot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      min-width: 0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+
+    .panel-title-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(248, 56, 0, 0.16);
+      color: var(--orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.0rem;
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 265px;
+    }
+
+    .casa-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .casa-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .top5-row {
+      display: grid;
+      grid-template-columns: 24px 1.35fr 1fr 62px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.14s ease;
+    }
+    .top5-row:hover {
+      background: rgba(248, 56, 0, 0.09);
+    }
+    .top5-teams {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      min-width: 0;
+    }
+    .top5-teams span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top5-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .top5-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), var(--amber));
+      box-shadow: 0 0 10px rgba(248, 56, 0, 0.4);
+    }
+    .match-crest-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 10px 0 8px 0;
+    }
+    .match-crest-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #FFFFFF;
+    }
+    .club-crest-sm {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .club-crest-md {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .clubes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .clube-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 11px;
+      transition: all 0.16s ease;
+    }
+    .clube-tile:hover {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.08);
+      transform: translateY(-1px);
+    }
+    .clube-tile-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clube-tile-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .clube-tile-meta b { color: var(--amber); }
+
+    /* TigerOver Insight Card melhorado com rosto do tigre */
+    .tiger-insight {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(248, 56, 0, 0.14) 0%, rgba(24, 28, 38, 0.96) 55%);
+      border: 1px solid rgba(248, 56, 0, 0.36);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
+    }
+
+    .tiger-insight img {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: none;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .tiger-insight-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 3px;
+      letter-spacing: 0.01em;
+    }
+
+    .tiger-insight-text {
+      font-size: 0.88rem;
+      color: #F3F4F6;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 6px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.data-table th, table.data-table td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .casa-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* ---------------- TIGEROVER AGENT (2-COLUMN WORKSPACE) ---------------- */
+    .agent-workspace {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .agent-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .result-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .result-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      min-width: 0;
+    }
+
+    .result-card-title i {
+      color: var(--orange);
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(248, 56, 0, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(248, 56, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .badge.ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .file-thumb-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .file-preview-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .file-preview-card img {
+      width: 100%;
+      max-height: 145px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .file-preview-meta {
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hist-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .hist-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .hist-item-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .agent-right {
+      background: linear-gradient(180deg, #171A24 0%, #13161F 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .chat-header-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .model-pill {
+      font-size: 0.72rem;
+      color: var(--amber);
+      background: rgba(248, 56, 0, 0.10);
+      border: 1px solid rgba(248, 56, 0, 0.28);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .academic-strip {
+      background: rgba(248, 56, 0, 0.08);
+      border-bottom: 1px solid rgba(248, 56, 0, 0.20);
+      padding: 7px 18px;
+      font-size: 0.76rem;
+      color: #FDE68A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: auto 0;
+      padding: 10px 8px;
+    }
+
+    .orb-wrap {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      padding: 4px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 159, 67, 0.55), rgba(248, 56, 0, 0.35) 55%, rgba(20, 23, 30, 0.9) 100%);
+      box-shadow: 0 0 40px rgba(248, 56, 0, 0.36), inset 0 0 20px rgba(255, 159, 67, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      animation: orbFloat 4s ease-in-out infinite;
+    }
+
+    .orb-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: none;
+      display: block;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .hero-sub { font-size: 0.95rem; color: var(--muted); font-weight: 500; }
+    .hero-title { font-size: 1.45rem; font-weight: 800; color: #FFFFFF; margin-top: 3px; letter-spacing: -0.02em; }
+
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 580px;
+      margin-top: 18px;
+    }
+
+    .hero-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--text);
+    }
+
+    .hero-card:hover {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .hero-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .hero-card-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(248, 56, 0, 0.24), rgba(255, 159, 67, 0.12));
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.18rem;
+    }
+
+    .hero-card-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .hero-card-title { font-size: 0.92rem; font-weight: 700; color: #FFFFFF; }
+    .hero-card-desc { font-size: 0.77rem; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+    .msg-row { display: flex; gap: 12px; align-items: flex-start; }
+    .msg-row.user { justify-content: flex-end; }
+
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: contain;
+      flex-shrink: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .msg-bubble-user {
+      max-width: 78%;
+      background: rgba(248, 56, 0, 0.14);
+      border: 1px solid rgba(248, 56, 0, 0.35);
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 15px;
+      font-size: 0.90rem;
+      color: #FFFFFF;
+    }
+
+    .msg-floating-file {
+      margin-top: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: inline-block;
+    }
+
+    .msg-floating-file img {
+      max-width: 220px;
+      max-height: 145px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .msg-floating-file span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .msg-bubble-agent {
+      flex: 1;
+      min-width: 0;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 4px 18px 18px 18px;
+      padding: 14px 16px;
+      font-size: 0.90rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .thinking-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(248, 56, 0, 0.12);
+      border: 1px solid rgba(248, 56, 0, 0.32);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .typing-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+      animation: bounceDot 1.2s infinite ease-in-out both;
+    }
+    .typing-dots span:nth-child(1) { animation-delay: -0.24s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.12s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.45); opacity: 0.45; }
+      40% { transform: scale(1.0); opacity: 1; }
+    }
+
+    /* ---------------- CODE EXECUTION CONSOLE (LINHA A LINHA) ---------------- */
+    .code-console {
+      margin: 10px 0 12px 0;
+      background: #0A0C10;
+      border: 1px solid #2A3042;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #131722;
+      border-bottom: 1px solid #2A3042;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .code-console-head::-webkit-details-marker { display: none; }
+
+    .code-lines {
+      padding: 10px 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.55;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      padding: 1px 12px 1px 0;
+    }
+
+    .code-line:hover {
+      background: rgba(248, 56, 0, 0.08);
+    }
+
+    .code-ln {
+      text-align: right;
+      padding-right: 12px;
+      color: #4B5563;
+      user-select: none;
+      border-right: 1px solid #1E2433;
+      margin-right: 12px;
+    }
+
+    .code-src { white-space: pre; color: #E5E7EB; }
+    .tok-cmd { color: #F83800; font-weight: 800; }
+    .tok-py  { color: #FF9F43; font-weight: 700; }
+    .tok-in  { color: #93C5FD; }
+    .tok-ml  { color: #C4B5FD; font-weight: 600; }
+    .tok-out { color: #34D399; font-weight: 600; }
+    .tok-err { color: #F87171; font-weight: 700; }
+
+    .steps-trace {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+    }
+
+    .step-line { display: flex; gap: 8px; padding: 2px 0; color: var(--muted); }
+    .step-line b { color: var(--amber); white-space: nowrap; }
+
+    .ml-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .ml-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .ml-stat-k { font-size: 0.71rem; color: var(--muted); font-weight: 600; }
+    .ml-stat-v { font-size: 1.08rem; font-weight: 800; color: #FFFFFF; margin-top: 2px; }
+    .ml-stat-v.orange { color: var(--orange); }
+
+    .agent-chart-box {
+      width: 100%;
+      height: 270px;
+      margin-top: 8px;
+    }
+
+    .chat-dock {
+      padding: 10px 18px 14px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(13, 14, 18, 0.55);
+      flex-shrink: 0;
+    }
+
+    .dock-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 8px 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .real-match-select {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      max-width: 280px;
+    }
+
+    .pending-file-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      background: var(--card-2);
+      border: 1px solid rgba(248, 56, 0, 0.40);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.80rem;
+    }
+    .pending-file-bar.visible { display: flex; }
+    .pending-file-bar img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+
+    .chat-input-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px 6px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .chat-input-pill:focus-within { border-color: var(--orange); }
+
+    .chat-input-pill input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FFFFFF;
+      font-size: 0.90rem;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 1.05rem;
+    }
+
+    .icon-circle-btn:hover { border-color: var(--orange); color: #FFFFFF; }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--orange), #D93000);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px var(--orange-glow);
+    }
+
+    /* ---------------- MODALS ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68);
+    }
+
+    .field-group { margin-top: 12px; }
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+    }
+
+    .games-modal-list {
+      max-height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      padding-right: 4px;
+    }
+    .game-pick-card {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .game-pick-card:hover {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.10);
+    }
+    .game-pick-teams {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #FFFFFF;
+      min-width: 0;
+    }
+    .game-pick-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    /* Ícone (i) de informação elegante com tooltip global posicionado na viewport */
+    .info-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      font-size: 0.86rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .info-tip:hover, .info-tip.active-tip {
+      border-color: var(--orange);
+      background: rgba(248, 56, 0, 0.22);
+      color: #FFFFFF;
+    }
+    .info-tip .tip-bubble {
+      display: none;
+    }
+    #floatingTipBox {
+      position: fixed;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      background: #1B202C;
+      border: 1px solid rgba(248, 56, 0, 0.65);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.48;
+      color: #F3F4F6;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
+      z-index: 99999;
+      display: none;
+      text-align: left;
+    }
+    #floatingTipBox.open { display: block; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--orange), #DF3200);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    /* ---------------- RESPONSIVE BREAKPOINTS ---------------- */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-row-mid, .dash-row-bot { grid-template-columns: 1fr; }
+      .agent-workspace { grid-template-columns: 260px minmax(0, 1fr); }
+      .ml-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .main-area.agent-mode { height: auto; overflow: visible; }
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        width: 256px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .agent-workspace { grid-template-columns: 1fr; }
+      .agent-right { min-height: 560px; }
+    }
+
+    @media (max-width: 620px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .hero-cards { grid-template-columns: 1fr; }
+      .main-area { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand-box">
+          <img src="/assets/tigerover_face.webp" alt="TigerOver" />
+          <div class="brand-title">TigerOver</div>
+          <div class="brand-sub">ABEX VI • Brasileirão 2025</div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="visao" onclick="switchView('visao')">
+            <span class="nav-ico"><i class="ri-dashboard-3-fill"></i></span><span>Visão Geral</span>
+          </button>
+          <button class="nav-btn" data-view="margem" onclick="switchView('margem')">
+            <span class="nav-ico"><i class="ri-bank-fill"></i></span><span>Margem por Casa</span>
+          </button>
+          <button class="nav-btn" data-view="odds" onclick="switchView('odds')">
+            <span class="nav-ico"><i class="ri-focus-3-fill"></i></span><span>Odds × Realidade</span>
+          </button>
+          <button class="nav-btn" data-view="agente" onclick="switchView('agente')">
+            <span class="nav-ico"><i class="ri-sparkling-2-fill"></i></span><span>TigerOver Agent</span>
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="about-btn" onclick="openAboutModal()">
+          <span class="about-ico"><i class="ri-information-fill"></i></span>
+          <div>
+            <div style="line-height:1.15;">Sobre o Projeto</div>
+            <div style="font-size:0.70rem;color:var(--amber);font-weight:500;">Base CSV, ML &amp; Metodologia</div>
+          </div>
+        </button>
+        <div class="sidebar-foot">Mateus Conte</div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-area" id="mainArea">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+            <i class="ri-menu-2-line"></i>
+          </button>
+
+          <div class="filter-wrap">
+            <button type="button" class="pill pill-btn" id="pillMeses" onclick="abrirFiltroMenu('popMeses', this, event)">
+              <i class="ri-calendar-2-fill" style="color:var(--amber);"></i>
+              <span id="labelMeses">Todos os meses</span>
+              <i class="ri-arrow-down-s-line" style="color:var(--muted);"></i>
+            </button>
+          </div>
+
+          <div class="filter-wrap">
+            <button type="button" class="pill pill-btn" id="pillCasas" onclick="abrirFiltroMenu('popCasas', this, event)">
+              <i class="ri-building-2-fill" style="color:var(--amber);"></i>
+              <span id="labelCasas">Todas as casas</span>
+              <i class="ri-arrow-down-s-line" style="color:var(--muted);"></i>
+            </button>
+          </div>
+
+          <div class="pill">
+            <i class="ri-pulse-fill" style="color:var(--amber);"></i>
+            <span id="labelJogos">380 Partidas</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="pill">
+            <span class="dot" id="apiStatusDot"></span>
+            <span id="apiStatusLabel">Claude Conectado</span>
+          </div>
+          <div class="pill">
+            <span class="dot"></span>
+            <span><b>TigerOver</b> • Série A 2025</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: VISÃO GERAL -->
+      <section class="view-section active" id="view-visao">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <div class="kpi-head">
+                <div class="kpi-icon"><i class="ri-percent-line"></i></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <div class="kpi-label">Margem Média (Overround)</div>
+                    <span class="info-tip">
+                      <i class="ri-information-line"></i>
+                      <span class="tip-bubble"><b>Por que a casa sempre lucra:</b> a soma das probabilidades implícitas passa de 100%. Ganhe quem ganhar em campo, a operadora retém em média <b>6,47%</b> de cada R$ 100 movimentado.</span>
+                    </span>
+                  </div>
+                  <div class="kpi-val" id="kpiOverround">--</div>
+                </div>
+              </div>
+              <div class="kpi-sub warn">Retenção garantida pela casa</div>
+            </div>
+            <div class="kpi-spark" id="sparkOverround"></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <div class="kpi-head">
+                <div class="kpi-icon"><i class="ri-line-chart-fill"></i></div>
+                <div>
+                  <div class="kpi-label">Vitória do Mandante</div>
+                  <div class="kpi-val" id="kpiMandante">--</div>
+                </div>
+              </div>
+              <div class="kpi-sub" id="kpiMandanteSub">--</div>
+            </div>
+            <div class="kpi-spark" id="sparkMandante"></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <div class="kpi-head">
+                <div class="kpi-icon"><i class="ri-trophy-fill"></i></div>
+                <div>
+                  <div class="kpi-label">Acerto do Favorito</div>
+                  <div class="kpi-val" id="kpiFavorito">--</div>
+                </div>
+              </div>
+              <div class="kpi-sub" id="kpiEmpateSub">--</div>
+            </div>
+            <div class="kpi-spark" id="sparkFavorito"></div>
+          </div>
+        </div>
+
+        <div class="dash-row-mid">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span class="panel-title-ico"><i class="ri-stock-fill"></i></span>
+              <span>Evolução Mensal do Overround</span>
+            </div>
+            <div class="chart-box" id="chartEvolucao"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-title">
+              <span class="panel-title-ico"><i class="ri-bar-chart-horizontal-fill"></i></span>
+              <span>Margem Média por Casa</span>
+            </div>
+            <div class="chart-box" id="chartCasas" style="min-height: 225px;"></div>
+            <div class="casa-chip-row" id="casasLogosStrip"></div>
+          </div>
+        </div>
+
+        <div class="dash-row-bot">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span class="panel-title-ico"><i class="ri-pie-chart-2-fill"></i></span>
+              <span>Distribuição dos Resultados</span>
+            </div>
+            <div class="chart-box" id="chartDonut"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-title">
+              <span class="panel-title-ico"><i class="ri-award-fill"></i></span>
+              <span>Top 5 Jogos com Maior Overround</span>
+            </div>
+            <div id="top5LogosList" style="margin-bottom:6px;"></div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-top: 14px;">
+          <div class="panel-title">
+            <img src="/assets/logos/brasileirao.png" alt="Brasileirão Série A" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+            <span>Clubes do Brasileirão Série A 2025</span>
+          </div>
+          <div class="clubes-grid" id="clubesGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MARGEM POR CASA -->
+      <section class="view-section" id="view-margem">
+        <div class="panel-card">
+          <div class="panel-title">
+            <span class="panel-title-ico"><i class="ri-bank-fill"></i></span>
+            <span>Comparação de Margem Retida por Casa de Aposta</span>
+          </div>
+          <div class="chart-box" id="chartMargemFull" style="min-height: 340px;"></div>
+        </div>
+        <div class="panel-card" style="margin-top: 14px;">
+          <div class="panel-title">
+            <span class="panel-title-ico"><i class="ri-table-fill"></i></span>
+            <span>Detalhamento Estatístico por Casa</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tableCasas">
+              <thead>
+                <tr>
+                  <th>Casa</th><th>Margem Média (%)</th><th>Mínima (%)</th><th>Máxima (%)</th><th>Nº Registros</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ODDS x REALIDADE -->
+      <section class="view-section" id="view-odds">
+        <div class="panel-card">
+          <div class="panel-title">
+            <span class="panel-title-ico"><i class="ri-focus-3-fill"></i></span>
+            <span>Probabilidade Implícita (Odds) × Frequência Real Observada</span>
+          </div>
+          <div class="chart-box" id="chartCalibracao" style="min-height: 365px;"></div>
+        </div>
+        <div class="tiger-insight">
+          <img src="/assets/tigerover_face.webp" alt="TigerOver" />
+          <div>
+            <div class="tiger-insight-title">Leitura do TigerOver — Calibração das Odds</div>
+            <div class="tiger-insight-text" id="calibracaoInsightText">
+              A probabilidade implícita acompanha muito de perto a frequência real. A casa não precisa errar a previsão: é a margem embutida sobre os três desfechos que garante o lucro.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TIGEROVER AGENT -->
+      <section class="view-section" id="view-agente">
+        <div class="agent-workspace">
+          <div class="agent-left">
+            <div class="result-card">
+              <div class="result-card-head">
+                <div class="result-card-title">
+                  <i class="ri-folder-image-fill"></i>
+                  <span>Arquivos em Análise</span>
+                </div>
+                <span class="badge" id="filesCountBadge">0 arquivo(s)</span>
+              </div>
+              <div id="filesListContainer" class="file-thumb-grid">
+                <div style="font-size:0.80rem;color:var(--muted);line-height:1.4;">
+                  Anexe um print das odds ou cole uma imagem (Ctrl+V) no chat ao lado para visualizá-la aqui durante a validação.
+                </div>
+              </div>
+            </div>
+
+            <div class="result-card">
+              <div class="result-card-head">
+                <div class="result-card-title">
+                  <i class="ri-history-fill"></i>
+                  <span>Histórico de Validações</span>
+                </div>
+              </div>
+              <div id="historyListContainer">
+                <div style="font-size:0.80rem;color:var(--muted);">
+                  Nenhuma partida validada nesta sessão ainda.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-right" id="agentDropZone">
+            <div class="chat-header">
+              <div class="chat-header-left">
+                <span class="chat-header-title">TigerOver Agent</span>
+                <span class="model-pill" id="headerClaudeModel">claude-haiku-5-5</span>
+                <span class="model-pill">modelo_tigerover.pkl</span>
+              </div>
+              <button class="btn-ghost" onclick="resetChat()">
+                <i class="ri-add-line"></i><span>Novo Chat</span>
+              </button>
+            </div>
+
+            <div class="academic-strip">
+              <i class="ri-shield-check-fill" style="color:var(--amber);font-size:1rem;"></i>
+              <span>
+                <b>Aviso Acadêmico (ABEX VI):</b> Análise educacional sobre overround. O TigerOver nunca recomenda apostas; apostar é <b>-EV</b> no longo prazo.
+              </span>
+            </div>
+
+            <div class="chat-stream" id="chatStream">
+              <div class="hero-center" id="heroCenter">
+                <div class="orb-wrap">
+                  <img src="/assets/tigerover_face.webp" alt="TigerOver" />
+                </div>
+                <div class="hero-sub">Olá! Eu sou o TigerOver</div>
+                <div class="hero-title">Como posso ajudar na análise?</div>
+                <div class="hero-cards">
+                  <button class="hero-card" onclick="document.getElementById('fileInput').click()">
+                    <div class="hero-card-top">
+                      <span class="hero-card-ico"><i class="ri-image-ai-fill"></i></span>
+                      <span class="hero-card-arrow"><i class="ri-arrow-right-up-line"></i></span>
+                    </div>
+                    <div class="hero-card-title">Validar Foto da Aposta</div>
+                    <div class="hero-card-desc">Envie o print das odds para extrair via Claude Vision e validar no modelo ML.</div>
+                  </button>
+                  <button class="hero-card" onclick="sendRealMatchExample()">
+                    <div class="hero-card-top">
+                      <span class="hero-card-ico"><i class="ri-cpu-fill"></i></span>
+                      <span class="hero-card-arrow"><i class="ri-arrow-right-up-line"></i></span>
+                    </div>
+                    <div class="hero-card-title">Validar Jogo Real (2025)</div>
+                    <div class="hero-card-desc">Testa uma partida real do Brasileirão 2025 executando o código linha a linha no ML.</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-dock">
+              <div class="dock-meta-strip">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>Modelos ativos: <b style="color:var(--amber);" id="dockModelText">claude-haiku-5-5</b> + <b style="color:#fff;">modelo_tigerover.pkl</b></span>
+                </div>
+                <button type="button" class="btn-ghost" onclick="openGamesModal()" style="padding:5px 12px;font-size:0.76rem;">
+                  <img src="/assets/logos/brasileirao.png" alt="Brasileirão" style="width:16px;height:16px;object-fit:contain;" />
+                  <span>Selecionar Jogo Real (2025)</span>
+                </button>
+              </div>
+
+              <div class="pending-file-bar" id="pendingFileBar">
+                <img id="pendingFileThumb" src="" alt="Preview" />
+                <div style="flex:1;min-width:0;">
+                  <div id="pendingFileName" style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                  <div id="pendingFileSize" style="font-size:0.72rem;color:var(--muted);"></div>
+                </div>
+                <button class="icon-circle-btn" onclick="clearPendingFile()" title="Remover arquivo">
+                  <i class="ri-close-line"></i>
+                </button>
+              </div>
+
+              <div class="chat-input-pill">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleFileSelect(event)" />
+                <button class="icon-circle-btn" onclick="document.getElementById('fileInput').click()" title="Anexar imagem das odds">
+                  <i class="ri-attachment-2"></i>
+                </button>
+                <input type="text" id="chatInput" placeholder="Pergunte ao TigerOver ou envie o print das odds (ou cole com Ctrl+V)..." onkeydown="if(event.key==='Enter'){sendMessage();}" />
+                <button class="icon-circle-btn send-btn" onclick="sendMessage()" title="Enviar">
+                  <i class="ri-arrow-up-line"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MENUS DROPDOWN DE FILTROS (ABREM SOMENTE AO CLICAR) -->
+  <div class="popover-panel" id="popMeses" onclick="event.stopPropagation()"></div>
+  <div class="popover-panel" id="popCasas" onclick="event.stopPropagation()"></div>
+  <div id="floatingTipBox"></div>
+
+  <!-- MODAL SOBRE O PROJETO -->
+  <div class="modal-backdrop" id="aboutModal" onclick="if(event.target===this) closeAboutModal()">
+    <div class="modal-box" style="max-width:680px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="/assets/tigerover_face.webp" alt="TigerOver" style="width:46px;height:46px;border-radius:50%;" />
+          <div>
+            <div style="font-size:1.10rem;font-weight:800;color:#fff;">TigerOver — Documentação Técnica &amp; Base de Dados</div>
+            <div style="font-size:0.78rem;color:var(--amber);">Projeto Acadêmico ABEX VI — Ciência da Computação (UNO Chapecó) • Mateus Conte</div>
+          </div>
+        </div>
+        <button class="btn-ghost" onclick="closeAboutModal()">Fechar</button>
+      </div>
+      <div style="margin-top:14px;font-size:0.85rem;color:var(--text);line-height:1.58;">
+        <div style="background:rgba(248,56,0,0.12);border-left:4px solid var(--orange);padding:11px 13px;border-radius:10px;margin-bottom:12px;">
+          <b style="color:#FF9F43;">Objetivo do Projeto Acadêmico:</b> demonstrar matematicamente <b>quanto a casa de apostas lucra em cada aposta realizada e por que ela leva o dinheiro do apostador no longo prazo</b>. Mesmo que um modelo estatístico ou de Machine Learning estime bem as probabilidades do jogo, a margem embutida nas odds (<i>overround</i>) torna o Valor Esperado negativo (<b>-EV</b>).
+        </div>
+
+        <div style="font-weight:800;color:#fff;margin-bottom:6px;">Arquitetura Técnica dos Dados e Modelos</div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:0.81rem;color:var(--muted);line-height:1.55;margin-bottom:12px;">
+          <div>• <b style="color:#fff;">Fonte Pública:</b> <i>football-data.co.uk</i> — Brasileirão Série A 2025 (380 partidas oficiais, odds de fechamento de mercado tradicional e bolsa de apostas).</div>
+          <div>• <b style="color:#fff;">Modelagem BI (Esquema Estrela):</b> 1 tabela fato (<code>fato_odds_partida.csv</code>, 1.678 linhas) cruzada com 4 dimensões (tempo, clube, casa de aposta e resultado). Overround calculado por <code>((1/odd_casa + 1/odd_empate + 1/odd_fora) - 1) * 100</code>.</div>
+          <div>• <b style="color:#fff;">Pipeline de Machine Learning:</b> regressão de <code>saldo_gols</code> (<code>LinearRegression</code> vs. <code>DummyRegressor</code>, MAE teste <code>1.230</code> vs. referência <code>1.298</code>, redução de apenas <code>5,2%</code>) + <code>LogisticRegression</code> calibrada para comparação 1X2 (<code>ml/modelo_tigerover.pkl</code>).</div>
+          <div>• <b style="color:#fff;">Agente IA Multimodal:</b> extração estruturada via Visão (<code>claude-haiku-5-5</code>) + execução auditável do modelo preditivo linha a linha.</div>
+        </div>
+
+        <div style="font-weight:800;color:#fff;margin-bottom:4px;">Download dos Arquivos CSV Utilizados no Projeto</div>
+        <div style="font-size:0.76rem;color:var(--muted);">Clique em qualquer arquivo abaixo para baixar a base real utilizada nos painéis e no modelo de ML:</div>
+        <div class="csv-download-list">
+          <a class="csv-dl-card" href="/api/dados/fato_odds_partida.csv" download="fato_odds_partida.csv">
+            <div><div class="csv-dl-name">fato_odds_partida.csv</div><div class="csv-dl-role">Tabela fato (1.678 linhas • odds e overround)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+          <a class="csv-dl-card" href="/api/dados/BRA.csv" download="BRA.csv">
+            <div><div class="csv-dl-name">BRA.csv</div><div class="csv-dl-role">Base bruta usada no treino do ML (oficina_ML)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+          <a class="csv-dl-card" href="/api/dados/dim_casa_aposta.csv" download="dim_casa_aposta.csv">
+            <div><div class="csv-dl-name">dim_casa_aposta.csv</div><div class="csv-dl-role">Dimensão casas de aposta (5 registros)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+          <a class="csv-dl-card" href="/api/dados/dim_clube.csv" download="dim_clube.csv">
+            <div><div class="csv-dl-name">dim_clube.csv</div><div class="csv-dl-role">Dimensão clubes Série A 2025 (20 clubes)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+          <a class="csv-dl-card" href="/api/dados/dim_tempo.csv" download="dim_tempo.csv">
+            <div><div class="csv-dl-name">dim_tempo.csv</div><div class="csv-dl-role">Dimensão tempo (136 datas • mar–dez/2025)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+          <a class="csv-dl-card" href="/api/dados/dim_resultado.csv" download="dim_resultado.csv">
+            <div><div class="csv-dl-name">dim_resultado.csv</div><div class="csv-dl-role">Dimensão resultado (H, D, A)</div></div>
+            <i class="ri-download-2-line" style="color:var(--orange);font-size:1.1rem;"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SELECIONAR JOGO REAL DO BRASILEIRÃO 2025 -->
+  <div class="modal-backdrop" id="gamesModal" onclick="if(event.target===this) closeGamesModal()">
+    <div class="modal-box" style="max-width:660px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/assets/logos/brasileirao.png" alt="Brasileirão" style="width:34px;height:34px;object-fit:contain;" />
+          <div>
+            <div style="font-size:1.05rem;font-weight:800;color:#fff;">Jogos Reais — Brasileirão Série A 2025</div>
+            <div style="font-size:0.76rem;color:var(--amber);">Selecione uma partida com escudos, data e odds para validar no TigerOver Agent</div>
+          </div>
+        </div>
+        <button class="btn-ghost" onclick="closeGamesModal()">Fechar</button>
+      </div>
+      <div class="field-group" style="margin-top:12px;">
+        <input type="text" id="gamesSearchInput" placeholder="Buscar por clube ou data (ex.: Flamengo, Palmeiras, 2025-12)..." oninput="renderGamesModalList()" />
+      </div>
+      <div class="games-modal-list" id="gamesModalList"></div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTE = {
+      orange: '#F83800',
+      amber: '#FF9F43',
+      silver: '#E5E7EB',
+      emerald: '#10B981',
+      gray: '#4B5563',
+      card: '#161922',
+      text: '#F3F4F6',
+      muted: '#9CA3AF'
+    };
+
+    let state = {
+      view: 'visao',
+      mesesSel: [],
+      casasSel: [],
+      dashData: null,
+      pendingFile: null,
+      pendingFileUrl: null,
+      pendingExtracao: null,
+      uploadedFiles: [],
+      historyItems: [],
+      sending: false
+    };
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function switchView(view) {
+      state.view = view;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
+      document.getElementById('mainArea').classList.toggle('agent-mode', view === 'agente');
+      document.getElementById('sidebar').classList.remove('open');
+      if (view !== 'agente' && state.dashData) {
+        setTimeout(() => renderDashboardCharts(state.dashData), 30);
+      }
+      setTimeout(resizeAllPlots, 50);
+    }
+
+    function abrirFiltroMenu(id, btn, ev) {
+      ev.stopPropagation();
+      const target = document.getElementById(id);
+      const willOpen = !target.classList.contains('open');
+      document.querySelectorAll('.popover-panel').forEach(p => p.classList.remove('open'));
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active-pop'));
+      if (willOpen) {
+        const rect = btn.getBoundingClientRect();
+        target.style.top = (rect.bottom + 8) + 'px';
+        target.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - 295)) + 'px';
+        target.classList.add('open');
+        btn.classList.add('active-pop');
+      }
+    }
+
+    function showInfoTip(triggerEl) {
+      const bubble = triggerEl.querySelector('.tip-bubble');
+      const box = document.getElementById('floatingTipBox');
+      if (!bubble || !box) return;
+      box.innerHTML = bubble.innerHTML;
+      box.classList.add('open');
+      const r = triggerEl.getBoundingClientRect();
+      const bw = box.offsetWidth || 280;
+      const bh = box.offsetHeight || 110;
+      const left = Math.max(12, Math.min(r.left - bw / 2 + r.width / 2, window.innerWidth - bw - 12));
+      const top = (r.bottom + 10 + bh <= window.innerHeight - 12) ? (r.bottom + 10) : Math.max(12, r.top - bh - 10);
+      box.style.left = left + 'px';
+      box.style.top = top + 'px';
+      triggerEl.classList.add('active-tip');
+    }
+
+    function hideInfoTip() {
+      const box = document.getElementById('floatingTipBox');
+      if (box) box.classList.remove('open');
+      document.querySelectorAll('.info-tip.active-tip').forEach(el => el.classList.remove('active-tip'));
+    }
+
+    document.addEventListener('mouseover', ev => {
+      const tip = ev.target.closest('.info-tip');
+      if (tip) showInfoTip(tip);
+    });
+    document.addEventListener('mouseout', ev => {
+      const tip = ev.target.closest('.info-tip');
+      if (tip && !tip.contains(ev.relatedTarget)) hideInfoTip();
+    });
+
+    document.addEventListener('click', ev => {
+      const tip = ev.target.closest('.info-tip');
+      if (tip) {
+        ev.stopPropagation();
+        const box = document.getElementById('floatingTipBox');
+        if (box.classList.contains('open') && tip.classList.contains('active-tip')) hideInfoTip();
+        else showInfoTip(tip);
+        return;
+      }
+      hideInfoTip();
+      document.querySelectorAll('.popover-panel').forEach(p => p.classList.remove('open'));
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active-pop'));
+    });
+
+    function plotlyLayout(extra = {}) {
+      return Object.assign({
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { color: PALETTE.text, size: 12, family: 'Segoe UI, system-ui, sans-serif' },
+        margin: { l: 42, r: 24, t: 16, b: 36 },
+        hoverlabel: { bgcolor: '#1F2430', bordercolor: PALETTE.orange, font: { color: '#FFFFFF', size: 12 } },
+        xaxis: { gridcolor: 'rgba(255,255,255,0.06)', zerolinecolor: 'rgba(255,255,255,0.1)' },
+        yaxis: { gridcolor: 'rgba(255,255,255,0.06)', zerolinecolor: 'rgba(255,255,255,0.1)' }
+      }, extra);
+    }
+
+    const PLOT_CFG = { displayModeBar: false, responsive: true };
+
+    function resizeAllPlots() {
+      document.querySelectorAll('.js-plotly-plot').forEach(el => {
+        if (el.offsetParent !== null && window.Plotly) Plotly.Plots.resize(el);
+      });
+    }
+    window.addEventListener('resize', resizeAllPlots);
+
+    async function loadDashboard() {
+      const qs = new URLSearchParams();
+      if (state.mesesSel.length) qs.set('meses', state.mesesSel.join(','));
+      if (state.casasSel.length) qs.set('casas', state.casasSel.join('|'));
+      const res = await fetch('/api/dashboard?' + qs.toString());
+      const data = await res.json();
+      state.dashData = data;
+
+      if (!state.mesesSel.length) state.mesesSel = data.filtros.meses_sel;
+      if (!state.casasSel.length) state.casasSel = data.filtros.casas_sel.slice();
+
+      renderFilters(data.filtros);
+      renderKpis(data.kpis);
+      renderDashboardCharts(data);
+      populateRealMatchSelect(data.exemplos_reais || []);
+    }
+
+    function populateRealMatchSelect(items) {
+      state.allRealMatches = items || [];
+    }
+
+    function openGamesModal() {
+      document.getElementById('gamesSearchInput').value = '';
+      renderGamesModalList();
+      document.getElementById('gamesModal').classList.add('open');
+    }
+
+    function closeGamesModal() {
+      document.getElementById('gamesModal').classList.remove('open');
+    }
+
+    function renderGamesModalList() {
+      const q = (document.getElementById('gamesSearchInput').value || '').trim().toLowerCase();
+      const items = (state.allRealMatches || []).filter(m =>
+        !q || m.mandante.toLowerCase().includes(q) || m.visitante.toLowerCase().includes(q) || String(m.data).includes(q)
+      );
+      const listEl = document.getElementById('gamesModalList');
+      if (!items.length) {
+        listEl.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:12px;">Nenhuma partida encontrada para esse filtro.</div>';
+        return;
+      }
+      listEl.innerHTML = items.slice(0, 60).map((m) => {
+        const realIdx = (state.allRealMatches || []).indexOf(m);
+        const mImg = m.mandante_logo ? `<img class="club-crest-sm" src="${m.mandante_logo}" alt="${escapeHtml(m.mandante)}" />` : '';
+        const vImg = m.visitante_logo ? `<img class="club-crest-sm" src="${m.visitante_logo}" alt="${escapeHtml(m.visitante)}" />` : '';
+        const somaP = (1 / m.odd_casa) + (1 / m.odd_empate) + (1 / m.odd_fora);
+        const ret100 = ((1 - (1 / somaP)) * 100).toFixed(2);
+        return `
+          <div class="game-pick-card" onclick="selectRealMatchIndex(${realIdx})">
+            <div class="game-pick-teams">
+              ${mImg}
+              <span>${escapeHtml(m.mandante)}</span>
+              <span style="color:var(--muted);font-size:0.78rem;">×</span>
+              <span>${escapeHtml(m.visitante)}</span>
+              ${vImg}
+            </div>
+            <div class="game-pick-right">
+              <span>${escapeHtml(m.data)}</span>
+              <span style="color:#fff;font-weight:700;">${escapeHtml(m.placar_real)}</span>
+              <span class="info-tip" onclick="event.stopPropagation()">
+                <i class="ri-information-line"></i>
+                <span class="tip-bubble">
+                  <b>${escapeHtml(m.mandante)} × ${escapeHtml(m.visitante)}</b><br/>
+                  Odds: <b>${m.odd_casa.toFixed(2)} / ${m.odd_empate.toFixed(2)} / ${m.odd_fora.toFixed(2)}</b><br/>
+                  Overround: <b style="color:#FF9F43;">${m.overround.toFixed(2)}%</b><br/>
+                  Mesmo ganhando ou perdendo em campo, a casa retém <b>R$ ${ret100}</b> a cada R$ 100 nesse mercado.
+                </span>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectRealMatchIndex(idx) {
+      const m = (state.allRealMatches || [])[idx];
+      if (!m) return;
+      closeGamesModal();
+      sendQuick(`Valide o jogo real do Brasileirão 2025 (${m.data}): ${m.mandante} x ${m.visitante} (placar real ${m.placar_real}), odds Mandante ${m.odd_casa}, Empate ${m.odd_empate}, Visitante ${m.odd_fora}`);
+    }
+
+    function sendRealMatchExample() {
+      if (state.dashData && state.dashData.exemplos_reais && state.dashData.exemplos_reais.length) {
+        const m = state.dashData.exemplos_reais[0];
+        sendQuick(`Valide o jogo real do Brasileirão 2025: ${m.mandante} x ${m.visitante} (placar real ${m.placar_real}), odds Mandante ${m.odd_casa}, Empate ${m.odd_empate}, Visitante ${m.odd_fora}`);
+      } else {
+        sendQuick('Valide Flamengo RJ x Palmeiras: Mandante 1.95, Empate 3.30, Visitante 3.90');
+      }
+    }
+
+    function renderFilters(f) {
+      const totalMeses = f.meses_disp.length;
+      const totalCasas = f.casas_disp.length;
+      document.getElementById('labelMeses').textContent =
+        state.mesesSel.length === totalMeses ? 'Todos os meses' : `${state.mesesSel.length} de ${totalMeses} meses`;
+      document.getElementById('labelCasas').textContent =
+        state.casasSel.length === totalCasas ? 'Todas as casas' : `${state.casasSel.length} de ${totalCasas} casas`;
+
+      const pm = document.getElementById('popMeses');
+      pm.innerHTML = `
+        <div class="pop-actions">
+          <button type="button" class="pop-link" onclick="selectAllMeses()">Selecionar todos</button>
+          <span style="color:var(--muted);">${state.mesesSel.length}/${totalMeses}</span>
+        </div>
+      ` + f.meses_disp.map(m => `
+        <label class="check-item">
+          <input type="checkbox" ${state.mesesSel.includes(m.id) ? 'checked' : ''} onchange="toggleMes(${m.id})" />
+          <span>${m.nome}/2025</span>
+        </label>
+      `).join('');
+
+      const pc = document.getElementById('popCasas');
+      pc.innerHTML = `
+        <div class="pop-actions">
+          <button type="button" class="pop-link" onclick="selectAllCasas()">Selecionar todas</button>
+          <span style="color:var(--muted);">${state.casasSel.length}/${totalCasas}</span>
+        </div>
+      ` + f.casas_disp.map(c => `
+        <label class="check-item">
+          <input type="checkbox" ${state.casasSel.includes(c.nome) ? 'checked' : ''} onchange="toggleCasa('${c.nome.replace(/'/g, "\\'")}')" />
+          <img class="casa-logo-sm" src="${c.logo}" alt="${c.nome}" />
+          <span>${c.nome}</span>
+        </label>
+      `).join('');
+    }
+
+    function selectAllMeses() {
+      if (!state.dashData) return;
+      state.mesesSel = state.dashData.filtros.meses_disp.map(m => m.id);
+      loadDashboard();
+    }
+
+    function selectAllCasas() {
+      if (!state.dashData) return;
+      state.casasSel = state.dashData.filtros.casas_disp.map(c => c.nome);
+      loadDashboard();
+    }
+
+    function toggleMes(id) {
+      if (state.mesesSel.includes(id)) {
+        if (state.mesesSel.length > 1) state.mesesSel = state.mesesSel.filter(x => x !== id);
+      } else {
+        state.mesesSel.push(id);
+      }
+      loadDashboard();
+    }
+
+    function toggleCasa(nome) {
+      if (state.casasSel.includes(nome)) {
+        if (state.casasSel.length > 1) state.casasSel = state.casasSel.filter(x => x !== nome);
+      } else {
+        state.casasSel.push(nome);
+      }
+      loadDashboard();
+    }
+
+    function renderSpark(elId, x, y, color, unit) {
+      Plotly.react(elId, [{
+        x, y,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: { color, width: 2.5, shape: 'spline' },
+        marker: { size: 4, color },
+        fill: 'tozeroy',
+        fillcolor: color === PALETTE.amber ? 'rgba(255,159,67,0.16)' : 'rgba(248,56,0,0.18)',
+        hovertemplate: `<b>%{x}</b>: %{y:.2f}${unit}<extra></extra>`
+      }], {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        margin: { l: 4, r: 4, t: 6, b: 4 },
+        showlegend: false,
+        hoverlabel: { bgcolor: '#1F2430', bordercolor: color, font: { color: '#FFFFFF', size: 11 } },
+        xaxis: { visible: false },
+        yaxis: { visible: false }
+      }, PLOT_CFG);
+    }
+
+    function renderKpis(k) {
+      document.getElementById('kpiOverround').textContent = k.overround_medio.toFixed(2) + '%';
+      document.getElementById('kpiMandante').textContent = k.vitoria_mandante.toFixed(1) + '%';
+      document.getElementById('kpiMandanteSub').textContent = `${k.vitorias_mandante_n} vitórias em ${k.total_jogos} jogos`;
+      document.getElementById('kpiFavorito').textContent = k.acerto_favorito.toFixed(1) + '%';
+      document.getElementById('kpiEmpateSub').textContent = `Empates no recorte: ${k.empates.toFixed(1)}%`;
+      document.getElementById('labelJogos').textContent = `${k.total_jogos} Partidas`;
+
+      renderSpark('sparkOverround', k.spark_overround.x, k.spark_overround.y, PALETTE.amber, '%');
+      renderSpark('sparkMandante', k.spark_mandante.x, k.spark_mandante.y, PALETTE.orange, '%');
+      renderSpark('sparkFavorito', k.spark_favorito.x, k.spark_favorito.y, PALETTE.orange, '%');
+    }
+
+    function renderDashboardCharts(d) {
+      // 1. Evolução mensal dinâmica para todas as casas selecionadas
+      const coresSerie = {
+        'Média do mercado': [PALETTE.orange, 'rgba(248,56,0,0.20)'],
+        'Bet365': ['#34D399', 'rgba(52,211,153,0.08)'],
+        'Pinnacle': [PALETTE.amber, 'rgba(255,159,67,0.09)'],
+        'Máxima do mercado': ['#FBBF24', 'rgba(251,191,36,0.06)'],
+        'Betfair Exchange': [PALETTE.emerald, 'rgba(16,185,129,0.08)']
+      };
+      const evTraces = [];
+      Object.entries(d.evolucao || {}).forEach(([nome, s]) => {
+        if (s && s.meses.length) {
+          const [cor, fill] = coresSerie[nome] || [PALETTE.silver, 'rgba(255,255,255,0.05)'];
+          evTraces.push({
+            x: s.meses, y: s.valores, name: nome,
+            type: 'scatter', mode: 'lines+markers',
+            line: { color: cor, width: 2.8, shape: 'spline' },
+            marker: { size: 6, color: cor },
+            fill: 'tozeroy', fillcolor: fill,
+            hovertemplate: `<b>${nome}</b><br>Mês: %{x}<br>Overround: %{y:.2f}%<extra></extra>`
+          });
+        }
+      });
+      Plotly.react('chartEvolucao', evTraces, plotlyLayout({
+        height: 280,
+        hovermode: 'x unified',
+        legend: { orientation: 'h', y: 1.16, bgcolor: 'rgba(0,0,0,0)' },
+        yaxis: { title: 'Overround (%)', gridcolor: 'rgba(255,255,255,0.06)' }
+      }), PLOT_CFG);
+
+      // 2. Margem por casa (Visão Geral + Strip com logos PNG)
+      const casas = d.por_casa;
+      const cCores = casas.map(c => c.casa.includes('Betfair') ? PALETTE.emerald : (c.casa.includes('Média') ? PALETTE.orange : PALETTE.gray));
+      const maxC = Math.max(...casas.map(c => c.media), 1);
+      Plotly.react('chartCasas', [{
+        x: casas.map(c => c.media),
+        y: casas.map(c => c.casa),
+        type: 'bar',
+        orientation: 'h',
+        marker: { color: cCores },
+        text: casas.map(c => c.media.toFixed(2) + '%'),
+        textposition: 'outside',
+        customdata: casas.map(c => [c.min, c.max, c.count]),
+        hovertemplate: '<b>%{y}</b><br>Margem média: <b>%{x:.2f}%</b><br>Mín: %{customdata[0]:.2f}% | Máx: %{customdata[1]:.2f}%<br>Jogos: %{customdata[2]}<extra></extra>'
+      }], plotlyLayout({
+        height: 225,
+        margin: { l: 125, r: 44, t: 10, b: 30 },
+        xaxis: { title: 'Overround (%)', range: [0, maxC * 1.26], gridcolor: 'rgba(255,255,255,0.06)' }
+      }), PLOT_CFG);
+
+      document.getElementById('casasLogosStrip').innerHTML = [...casas].reverse().map(c => `
+        <span class="casa-chip">
+          <img class="casa-logo-sm" src="${c.logo}" alt="${c.casa}" />
+          <span>${c.casa}</span>
+          <b>${c.media.toFixed(2)}%</b>
+        </span>
+      `).join('');
+
+      // 3. Donut resultados
+      Plotly.react('chartDonut', [{
+        labels: d.distribuicao.labels,
+        values: d.distribuicao.counts,
+        type: 'pie',
+        hole: 0.68,
+        marker: { colors: [PALETTE.orange, PALETTE.amber, PALETTE.gray], line: { color: PALETTE.card, width: 3 } },
+        textinfo: 'percent',
+        textfont: { color: '#FFFFFF', size: 12 },
+        hovertemplate: '<b>%{label}</b><br>Jogos: %{value}<br>Participação: %{percent}<extra></extra>'
+      }], plotlyLayout({
+        height: 270,
+        margin: { l: 10, r: 10, t: 10, b: 10 },
+        annotations: [{
+          text: `<b>${d.kpis.vitoria_mandante.toFixed(1)}%</b><br><span style="font-size:11px;color:#9CA3AF">Mandante</span>`,
+          x: 0.5, y: 0.5, showarrow: false, font: { size: 18, color: '#FFFFFF' }
+        }],
+        legend: { orientation: 'v', y: 0.5, x: 1.0, bgcolor: 'rgba(0,0,0,0)' }
+      }), PLOT_CFG);
+
+      // 4. Top 5 jogos com escudos PNG dos clubes e tooltip detalhado ao passar o cursor
+      const maxT = Math.max(...d.top5.map(t => t.overround), 1);
+      document.getElementById('top5LogosList').innerHTML = d.top5.map((t, idx) => {
+        const w = Math.min(100, (t.overround / maxT) * 100);
+        const mImg = t.mandante_logo ? `<img class="club-crest-sm" src="${t.mandante_logo}" alt="${t.mandante}" />` : '';
+        const vImg = t.visitante_logo ? `<img class="club-crest-sm" src="${t.visitante_logo}" alt="${t.visitante}" />` : '';
+        return `
+          <div class="top5-row" title="Data: ${t.data} | Placar: ${t.placar} | Odds: ${t.odds} | Overround: ${t.overround.toFixed(2)}%">
+            <div style="font-size:0.80rem;font-weight:700;color:var(--muted);">${idx + 1}</div>
+            <div class="top5-teams">
+              ${mImg}
+              <span>${t.mandante} × ${t.visitante}</span>
+              ${vImg}
+            </div>
+            <div class="top5-track"><div class="top5-fill" style="width:${w.toFixed(1)}%;"></div></div>
+            <div style="text-align:right;font-size:0.84rem;font-weight:800;color:var(--amber);">${t.overround.toFixed(2)}%</div>
+          </div>
+        `;
+      }).join('') + `<div style="font-size:0.74rem;color:var(--muted);margin-top:8px;padding-left:4px;">Passe o cursor sobre qualquer partida para ver data, placar e odds exatas.</div>`;
+
+      // 4b. Todos os 20 clubes brasileiros com seus escudos PNG e estatísticas reais
+      const clubes = d.por_clube || [];
+      document.getElementById('clubesGrid').innerHTML = clubes.map(cl => `
+        <div class="clube-tile" title="${cl.clube}: ${cl.jogos} jogos, ${cl.vitorias} vitórias (${cl.aproveitamento_vitorias_pct}%), Overround médio ${cl.overround_medio.toFixed(2)}%">
+          ${cl.logo ? `<img class="club-crest-md" src="${cl.logo}" alt="${cl.clube}" />` : ''}
+          <div style="min-width:0;">
+            <div class="clube-tile-name">${cl.clube}</div>
+            <div class="clube-tile-meta">${cl.vitorias}V/${cl.jogos}J • OV <b>${cl.overround_medio.toFixed(2)}%</b></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 5. Página Margem por Casa (completa + tabela com logos PNG)
+      Plotly.react('chartMargemFull', [{
+        x: casas.map(c => c.casa),
+        y: casas.map(c => c.media),
+        type: 'bar',
+        marker: { color: cCores },
+        text: casas.map(c => c.media.toFixed(2) + '%'),
+        textposition: 'outside',
+        customdata: casas.map(c => [c.min, c.max, c.count]),
+        hovertemplate: '<b>%{x}</b><br>Média: <b>%{y:.2f}%</b><br>Mín: %{customdata[0]:.2f}% | Máx: %{customdata[1]:.2f}%<br>Partidas: %{customdata[2]}<extra></extra>'
+      }], plotlyLayout({
+        height: 340,
+        yaxis: { title: 'Margem média (%)', range: [0, maxC * 1.22], gridcolor: 'rgba(255,255,255,0.06)' }
+      }), PLOT_CFG);
+
+      const tbody = document.querySelector('#tableCasas tbody');
+      tbody.innerHTML = [...casas].reverse().map(c => `
+        <tr>
+          <td>
+            <div class="casa-cell">
+              <img class="casa-logo-md" src="${c.logo}" alt="${c.casa}" />
+              <span>${c.casa}</span>
+            </div>
+          </td>
+          <td style="color:var(--orange);font-weight:800;">${c.media.toFixed(2)}%</td>
+          <td>${c.min.toFixed(2)}%</td>
+          <td>${c.max.toFixed(2)}%</td>
+          <td>${c.count}</td>
+        </tr>
+      `).join('');
+
+      // 6. Calibração Odds x Realidade + Insight dinâmico TigerOver
+      const cal = d.calibracao;
+      const maxCal = Math.max(...cal.prob_implicita, ...cal.freq_real, 10);
+      Plotly.react('chartCalibracao', [
+        {
+          x: cal.categorias, y: cal.prob_implicita, name: 'Prob. Implícita (com margem)',
+          type: 'bar', marker: { color: PALETTE.orange },
+          text: cal.prob_implicita.map(v => v.toFixed(1) + '%'), textposition: 'outside',
+          hovertemplate: '<b>%{x}</b><br>Prob. implícita: <b>%{y:.1f}%</b><extra></extra>'
+        },
+        {
+          x: cal.categorias, y: cal.freq_real, name: 'Frequência Real Observada',
+          type: 'bar', marker: { color: PALETTE.amber },
+          text: cal.freq_real.map(v => v.toFixed(1) + '%'), textposition: 'outside',
+          hovertemplate: '<b>%{x}</b><br>Frequência real: <b>%{y:.1f}%</b><extra></extra>'
+        }
+      ], plotlyLayout({
+        height: 365,
+        barmode: 'group',
+        hovermode: 'x unified',
+        legend: { orientation: 'h', y: 1.12, bgcolor: 'rgba(0,0,0,0)' },
+        yaxis: { title: 'Percentual (%)', range: [0, maxCal * 1.24], gridcolor: 'rgba(255,255,255,0.06)' }
+      }), PLOT_CFG);
+
+      document.getElementById('calibracaoInsightText').innerHTML =
+        `No recorte atual (${d.kpis.total_jogos} partidas), a probabilidade implícita média do mandante (<b style="color:#FF9F43;">${cal.prob_implicita[0].toFixed(1)}%</b>) acompanha muito de perto a frequência real observada (<b style="color:#FFFFFF;">${cal.freq_real[0].toFixed(1)}%</b>). A casa não precisa errar a previsão: é o excedente de <b style="color:#F83800;">${d.kpis.overround_medio.toFixed(2)}%</b> embutido nos três desfechos que garante o lucro.`;
+    }
+
+    /* ---------------- MODAIS: SOBRE & CONFIG API ---------------- */
+    function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
+    function closeAboutModal() { document.getElementById('aboutModal').classList.remove('open'); }
+
+    async function refreshApiStatus() {
+      const res = await fetch('/api/config');
+      const c = await res.json();
+      document.getElementById('headerClaudeModel').textContent = c.model;
+      document.getElementById('dockModelText').textContent = c.model;
+      const dot = document.getElementById('apiStatusDot');
+      const lbl = document.getElementById('apiStatusLabel');
+      if (c.has_key && (!c.is_user_scoped_key || c.has_workspace_id)) {
+        dot.classList.remove('warn');
+        lbl.textContent = `Claude OK (${c.model})`;
+      } else {
+        dot.classList.add('warn');
+        lbl.textContent = `Claude (${c.model})`;
+      }
+    }
+
+    /* ---------------- AGENT CHAT & FILES ---------------- */
+    function handleFileSelect(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (f) attachFile(f);
+    }
+
+    function attachFile(f) {
+      state.pendingFile = f;
+      if (state.pendingFileUrl) URL.revokeObjectURL(state.pendingFileUrl);
+      state.pendingFileUrl = URL.createObjectURL(f);
+      document.getElementById('pendingFileThumb').src = state.pendingFileUrl;
+      document.getElementById('pendingFileName').textContent = f.name;
+      document.getElementById('pendingFileSize').textContent = `${(f.size / 1024).toFixed(1)} KB • Pronto para análise`;
+      document.getElementById('pendingFileBar').classList.add('visible');
+    }
+
+    function clearPendingFile() {
+      state.pendingFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('pendingFileBar').classList.remove('visible');
+    }
+
+    document.addEventListener('paste', e => {
+      if (state.view !== 'agente') return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          attachFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    const dz = document.getElementById('agentDropZone');
+    dz.addEventListener('dragover', e => e.preventDefault());
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) attachFile(e.dataTransfer.files[0]);
+    });
+
+    function renderLeftPanel() {
+      const fl = document.getElementById('filesListContainer');
+      document.getElementById('filesCountBadge').textContent = `${state.uploadedFiles.length} arquivo(s)`;
+      if (!state.uploadedFiles.length) {
+        fl.innerHTML = '<div style="font-size:0.80rem;color:var(--muted);line-height:1.4;">Anexe um print das odds ou cole uma imagem (Ctrl+V) no chat ao lado para visualizá-la aqui durante a validação.</div>';
+      } else {
+        fl.innerHTML = [...state.uploadedFiles].reverse().map(a => `
+          <div class="file-preview-card">
+            <img src="${a.url}" alt="${escapeHtml(a.nome)}" />
+            <div class="file-preview-meta">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nome)}</span>
+              <span class="badge ${a.status === 'Analisado' ? 'ok' : ''}">${a.status}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const hl = document.getElementById('historyListContainer');
+      if (!state.historyItems.length) {
+        hl.innerHTML = '<div style="font-size:0.80rem;color:var(--muted);">Nenhuma partida validada nesta sessão ainda.</div>';
+      } else {
+        hl.innerHTML = [...state.historyItems].reverse().map(h => {
+          const mImg = h.mandante_logo ? `<img class="club-crest-sm" src="${h.mandante_logo}" alt="" />` : '';
+          const vImg = h.visitante_logo ? `<img class="club-crest-sm" src="${h.visitante_logo}" alt="" />` : '';
+          return `
+            <div class="hist-item">
+              <div class="hist-item-top">
+                <span style="display:flex;align-items:center;gap:5px;min-width:0;">${mImg}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.partida)}</span>${vImg}</span>
+                <span class="badge ok">${h.overround.toFixed(2)}%</span>
+              </div>
+              <div class="hist-item-sub">Odds: ${escapeHtml(h.odds)} • -EV: ${h.ev.toFixed(2)}% • Saldo ML: ${h.saldo >= 0 ? '+' : ''}${h.saldo.toFixed(2)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function highlightPythonLine(rawLine) {
+      const esc = String(rawLine).replace(/[&<>]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]));
+      const t = rawLine.trim();
+      if (t.startsWith('$ ')) return `<span class="tok-cmd">${esc}</span>`;
+      if (t.startsWith('>>> ')) return `<span class="tok-py">${esc}</span>`;
+      if (t.startsWith('[in]')) return `<span class="tok-in">${esc}</span>`;
+      if (t.startsWith('[ml]')) return `<span class="tok-ml">${esc}</span>`;
+      if (t.startsWith('[out]')) return `<span class="tok-out">${esc}</span>`;
+      if (t.startsWith('[err]')) return `<span class="tok-err">${esc}</span>`;
+      return esc;
+    }
+
+    function renderCodeBlockHtml(codeText) {
+      const lines = String(codeText || '').split('\n');
+      return lines.map((ln, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        return `<div class="code-line"><span class="code-ln">${num}</span><span class="code-src">${highlightPythonLine(ln)}</span></div>`;
+      }).join('');
+    }
+
+    function formatSimpleMd(md) {
+      const lines = String(md || '').split('\n');
+      const out = [];
+      let i = 0;
+      while (i < lines.length) {
+        const ln = lines[i].trim();
+        // Detecta tabela Markdown (| col1 | col2 | seguido de |---|)
+        if (ln.startsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1].trim())) {
+          const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseRow(lines[i]);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          const ths = headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+          const trs = rows.map(rw => `<tr>${rw.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+          out.push(`<div class="table-wrap" style="margin:8px 0;"><table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+          continue;
+        }
+        let formatted = escapeHtml(lines[i])
+          .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+          .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:4px;">$1</code>');
+        if (/^####\s+/.test(ln)) {
+          out.push(`<div style="font-weight:800;color:#fff;margin:10px 0 4px 0;">${formatted.replace(/^####\s+/, '')}</div>`);
+        } else if (/^###\s+/.test(ln)) {
+          out.push(`<div style="font-weight:800;color:#fff;margin:10px 0 4px 0;">${formatted.replace(/^###\s+/, '')}</div>`);
+        } else if (/^##\s+/.test(ln)) {
+          out.push(`<div style="font-size:1.0rem;font-weight:800;color:#FF9F43;margin:10px 0 4px 0;">${formatted.replace(/^##\s+/, '')}</div>`);
+        } else if (/^[-•]\s+/.test(ln)) {
+          out.push(`<div style="margin:3px 0 3px 8px;">• ${formatted.replace(/^[-•]\s+/, '')}</div>`);
+        } else if (ln === '') {
+          out.push('<div style="height:6px;"></div>');
+        } else {
+          out.push(`<div>${formatted}</div>`);
+        }
+        i++;
+      }
+      return out.join('');
+    }
+
+    function resetChat() {
+      state.pendingExtracao = null;
+      const stream = document.getElementById('chatStream');
+      stream.innerHTML = `
+        <div class="hero-center" id="heroCenter">
+          <div class="orb-wrap">
+            <img src="/assets/tigerover_face.webp" alt="TigerOver" />
+          </div>
+          <div class="hero-sub">Olá! Eu sou o TigerOver</div>
+          <div class="hero-title">Como posso ajudar na análise?</div>
+          <div class="hero-cards">
+            <button class="hero-card" onclick="document.getElementById('fileInput').click()">
+              <div class="hero-card-top">
+                <span class="hero-card-ico"><i class="ri-image-ai-fill"></i></span>
+                <span class="hero-card-arrow"><i class="ri-arrow-right-up-line"></i></span>
+              </div>
+              <div class="hero-card-title">Validar Foto da Aposta</div>
+              <div class="hero-card-desc">Envie o print das odds para extrair via Claude Vision e validar no modelo ML.</div>
+            </button>
+            <button class="hero-card" onclick="sendRealMatchExample()">
+              <div class="hero-card-top">
+                <span class="hero-card-ico"><i class="ri-cpu-fill"></i></span>
+                <span class="hero-card-arrow"><i class="ri-arrow-right-up-line"></i></span>
+              </div>
+              <div class="hero-card-title">Validar Jogo Real (2025)</div>
+              <div class="hero-card-desc">Testa uma partida real do Brasileirão 2025 executando o código linha a linha no ML.</div>
+            </button>
+          </div>
+        </div>
+      `;
+      clearPendingFile();
+    }
+
+    function sendQuick(text) {
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      if (state.sending) return;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      const file = state.pendingFile;
+      if (!text && !file) return;
+
+      state.sending = true;
+      const hero = document.getElementById('heroCenter');
+      if (hero) hero.remove();
+
+      const stream = document.getElementById('chatStream');
+      const userText = text || 'Analise a imagem enviada e valide as odds com o modelo preditivo.';
+      let fileRecord = null;
+      if (file) {
+        const permanentUrl = URL.createObjectURL(file);
+        fileRecord = { nome: file.name, tamanho: (file.size / 1024).toFixed(1), url: permanentUrl, status: 'Processando' };
+        state.uploadedFiles.push(fileRecord);
+        renderLeftPanel();
+      }
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg-row user';
+      userDiv.innerHTML = `
+        <div class="msg-bubble-user">
+          <div>${escapeHtml(userText)}</div>
+          ${fileRecord ? `<div class="msg-floating-file"><img src="${fileRecord.url}" alt="${escapeHtml(fileRecord.nome)}" /><span>${escapeHtml(fileRecord.nome)} (${fileRecord.tamanho} KB)</span></div>` : ''}
+        </div>
+      `;
+      stream.appendChild(userDiv);
+
+      const mdlAtivo = document.getElementById('headerClaudeModel').textContent;
+      const agentDiv = document.createElement('div');
+      agentDiv.className = 'msg-row';
+      const liveCodePreview = [
+        `# 1. Entrada recebida`,
+        `texto_usuario = ${JSON.stringify(userText)}`,
+        `arquivo = ${fileRecord ? JSON.stringify(fileRecord.nome) : 'None'}`,
+        `# 2. Chamando Claude (${mdlAtivo}) + modelo_tigerover.pkl...`
+      ].join('\n');
+
+      agentDiv.innerHTML = `
+        <img class="msg-avatar" src="/assets/tigerover_face.webp" alt="TigerOver" />
+        <div class="msg-bubble-agent">
+          <div class="thinking-pill">
+            <span>TigerOver executando (${escapeHtml(mdlAtivo)} -> modelo_tigerover.pkl)</span>
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="code-console">
+            <div class="code-console-head">
+              <span><i class="ri-terminal-box-fill"></i> Executando código linha a linha...</span>
+              <span>ao vivo</span>
+            </div>
+            <div class="code-lines">${renderCodeBlockHtml(liveCodePreview)}</div>
+          </div>
+        </div>
+      `;
+      stream.appendChild(agentDiv);
+      stream.scrollTop = stream.scrollHeight;
+
+      const fd = new FormData();
+      fd.append('message', userText);
+      if (state.pendingExtracao) fd.append('pending_extracao', JSON.stringify(state.pendingExtracao));
+      if (file) fd.append('file', file);
+
+      input.value = '';
+      clearPendingFile();
+
+      try {
+        const res = await fetch('/api/chat', { method: 'POST', body: fd });
+        const data = await res.json();
+
+        if (data.precisa_completar && data.extracao) {
+          state.pendingExtracao = data.extracao;
+        } else {
+          state.pendingExtracao = null;
+        }
+
+        if (fileRecord) {
+          fileRecord.status = 'Analisado';
+          renderLeftPanel();
+        }
+
+        const bubble = agentDiv.querySelector('.msg-bubble-agent');
+        const chartId = 'agent_chart_' + Date.now();
+        const passosHtml = (data.passos || []).map(p => `
+          <div class="step-line"><b>${escapeHtml(p.etapa)}:</b><span>${escapeHtml(p.detalhe)}</span></div>
+        `).join('');
+
+        let mlHtml = '';
+        if (data.ml_resultado && data.extracao) {
+          const nf = data.ml_resultado.numeros_frios;
+          const info = data.ml_resultado.modelo_info;
+          const mand = data.extracao.mandante || 'Mandante';
+          const vis = data.extracao.visitante || 'Visitante';
+          const mandImg = data.extracao.mandante_logo ? `<img class="club-crest-md" src="${data.extracao.mandante_logo}" alt="${escapeHtml(mand)}" />` : '';
+          const visImg = data.extracao.visitante_logo ? `<img class="club-crest-md" src="${data.extracao.visitante_logo}" alt="${escapeHtml(vis)}" />` : '';
+          state.historyItems.push({
+            partida: `${mand} × ${vis}`,
+            mandante_logo: data.extracao.mandante_logo,
+            visitante_logo: data.extracao.visitante_logo,
+            odds: `${Number(data.extracao.odd_casa).toFixed(2)} / ${Number(data.extracao.odd_empate).toFixed(2)} / ${Number(data.extracao.odd_fora).toFixed(2)}`,
+            overround: nf.overround_pct,
+            ev: nf.ev_teorico_pct,
+            saldo: data.ml_resultado.saldo_gols_previsto
+          });
+          renderLeftPanel();
+
+          const ret100 = Number(nf.retencao_por_100 || ((1 - (1 / (nf.soma_prob_pct / 100))) * 100)).toFixed(2);
+          mlHtml = `
+            <div class="match-crest-banner">
+              <div class="match-crest-team">${mandImg}<span>${escapeHtml(mand)}</span></div>
+              <span style="font-size:0.78rem;font-weight:800;color:var(--amber);">×</span>
+              <div class="match-crest-team"><span>${escapeHtml(vis)}</span>${visImg}</div>
+            </div>
+            <div class="ml-metrics-grid">
+              <div class="ml-stat"><div class="ml-stat-k">Overround (Margem)</div><div class="ml-stat-v orange">${nf.overround_pct.toFixed(2)}%</div></div>
+              <div class="ml-stat">
+                <div class="ml-stat-k" style="display:flex;align-items:center;justify-content:space-between;">
+                  <span>Retenção da Casa</span>
+                  <span class="info-tip" style="width:18px;height:18px;font-size:0.72rem;">
+                    <i class="ri-information-line"></i>
+                    <span class="tip-bubble">Se o mercado apostar R$ 100 proporcionais nessas odds, a casa paga R$ ${(100 - Number(ret100)).toFixed(2)} e fica com <b>R$ ${ret100}</b> ganhe quem ganhar em campo.</span>
+                  </span>
+                </div>
+                <div class="ml-stat-v orange">R$ ${ret100} / R$ 100</div>
+              </div>
+              <div class="ml-stat"><div class="ml-stat-k">Saldo Previsto (ML)</div><div class="ml-stat-v">${data.ml_resultado.saldo_gols_previsto >= 0 ? '+' : ''}${data.ml_resultado.saldo_gols_previsto.toFixed(2)}</div></div>
+              <div class="ml-stat"><div class="ml-stat-k">Valor Esperado (-EV)</div><div class="ml-stat-v orange">${nf.ev_teorico_pct.toFixed(2)}%</div></div>
+            </div>
+            <div class="agent-chart-box" id="${chartId}"></div>
+          `;
+        }
+
+        const termId = 'term_lines_' + Date.now();
+        const codeHtml = data.codigo_executado ? `
+          <details class="code-console" open>
+            <summary class="code-console-head">
+              <span><i class="ri-terminal-box-fill"></i> Terminal de Execução Linha a Linha (${escapeHtml(data.claude_model)} + ${escapeHtml(data.ml_model)})</span>
+              <span>recolher / expandir</span>
+            </summary>
+            <div class="code-lines" id="${termId}"></div>
+          </details>
+        ` : '';
+
+        bubble.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <span class="badge">IA: ${escapeHtml(data.claude_model)}</span>
+            <span class="badge ok">ML: ${escapeHtml(data.ml_model)}</span>
+          </div>
+          <div class="steps-trace">${passosHtml}</div>
+          ${codeHtml}
+          <div class="agent-answer-text"></div>
+          ${mlHtml}
+        `;
+
+        // Imprime as linhas do terminal progressivamente (como execução real no terminal)
+        if (data.codigo_executado) {
+          const termEl = document.getElementById(termId);
+          const rawLines = String(data.codigo_executado).split('\n');
+          for (let i = 0; i < rawLines.length; i++) {
+            const num = String(i + 1).padStart(2, '0');
+            const row = document.createElement('div');
+            row.className = 'code-line';
+            row.innerHTML = `<span class="code-ln">${num}</span><span class="code-src">${highlightPythonLine(rawLines[i])}</span>`;
+            termEl.appendChild(row);
+            stream.scrollTop = stream.scrollHeight;
+            await new Promise(r => setTimeout(r, 28));
+          }
+        }
+
+        const ansEl = bubble.querySelector('.agent-answer-text');
+        const words = (data.resposta || '').split(' ');
+        let cur = '';
+        for (let i = 0; i < words.length; i += 3) {
+          cur += words.slice(i, i + 3).join(' ') + ' ';
+          ansEl.innerHTML = formatSimpleMd(cur);
+          stream.scrollTop = stream.scrollHeight;
+          await new Promise(r => setTimeout(r, 14));
+        }
+        ansEl.innerHTML = formatSimpleMd(data.resposta || '');
+
+        if (data.ml_resultado && data.extracao) {
+          const nf = data.ml_resultado.numeros_frios;
+          const pm = data.ml_resultado.prob_modelo;
+          const fh = data.ml_resultado.freq_historica;
+          const cats = ['Mandante', 'Empate', 'Visitante'];
+          const maxV = Math.max(
+            ...cats.map(c => nf.prob_implicita[c]),
+            ...cats.map(c => pm[c]),
+            ...cats.map(c => fh[c])
+          );
+          Plotly.newPlot(chartId, [
+            {
+              x: cats, y: cats.map(c => nf.prob_implicita[c]), name: 'Prob. Implícita (Casa)',
+              type: 'bar', marker: { color: PALETTE.orange },
+              text: cats.map(c => nf.prob_implicita[c].toFixed(1) + '%'), textposition: 'outside',
+              hovertemplate: '<b>%{x}</b><br>Prob. implícita: <b>%{y:.1f}%</b><extra></extra>'
+            },
+            {
+              x: cats, y: cats.map(c => pm[c]), name: 'Estimativa Modelo ML',
+              type: 'bar', marker: { color: PALETTE.amber },
+              text: cats.map(c => pm[c].toFixed(1) + '%'), textposition: 'outside',
+              hovertemplate: '<b>%{x}</b><br>Modelo ML: <b>%{y:.1f}%</b><extra></extra>'
+            },
+            {
+              x: cats, y: cats.map(c => fh[c]), name: `Histórico 2025 (n=${fh.n_jogos_similares})`,
+              type: 'bar', marker: { color: PALETTE.silver },
+              text: cats.map(c => fh[c].toFixed(1) + '%'), textposition: 'outside',
+              hovertemplate: '<b>%{x}</b><br>Freq. histórica: <b>%{y:.1f}%</b><extra></extra>'
+            }
+          ], plotlyLayout({
+            height: 270,
+            barmode: 'group',
+            hovermode: 'x unified',
+            margin: { l: 38, r: 14, t: 32, b: 28 },
+            legend: { orientation: 'h', y: 1.18, bgcolor: 'rgba(0,0,0,0)' },
+            yaxis: { title: '%', range: [0, maxV * 1.26], gridcolor: 'rgba(255,255,255,0.06)' }
+          }), PLOT_CFG);
+        }
+      } catch (err) {
+        agentDiv.querySelector('.msg-bubble-agent').innerHTML = `<div style="color:var(--amber);">Erro ao processar solicitação: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        state.sending = false;
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+
+    (async function init() {
+      await Promise.all([loadDashboard(), refreshApiStatus()]);
+    })();
+  </script>
+</body>
+</html>

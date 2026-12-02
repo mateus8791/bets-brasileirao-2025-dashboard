@@ -1,43 +1,76 @@
-# Bets no Brasileirão 2025 — Dashboard
+# TigerOver — Análise de Overround & IA (Brasileirão 2025)
 
-Dashboard interativo sobre a **margem garantida das casas de aposta** (overround) no
-Campeonato Brasileiro Série A de 2025, construído em **Streamlit**.
+Plataforma acadêmica desenvolvida para a disciplina **ABEX VI — Projeto Integrado III (Ciência da Computação, UNO Chapecó)** por **Mateus Conte**.
 
-**Disciplina:** ABEX VI — Projeto Integrado III (Ciências da Computação)
-**Grupo:** Mateus Conte e Mário Fribel
+**Tese central:** as casas de apostas lucram pela **margem embutida nas odds (overround)** — em média **6,47%** por jogo no mercado tradicional, contra **0,60%** na bolsa Betfair Exchange — levando o apostador ao prejuízo matemático no longo prazo (**valor esperado negativo, -EV**), mesmo quando se utiliza Machine Learning.
 
-## O que o painel mostra
+> **Aviso Acadêmico:** Todo o conteúdo tem caráter estritamente educacional e analítico. A plataforma nunca recomenda apostas.
 
-- **Indicador principal:** margem média da casa (overround) — em média **6,47%** por jogo.
-- Comparação da margem **entre casas de aposta** (de 0,60% na bolsa a 6,47% nas tradicionais).
-- **Calibração:** probabilidade implícita das odds × frequência real dos resultados.
-- Taxas de vitória do mandante, acerto do favorito e empates.
+---
 
-Filtros por mês e por casa de aposta na barra lateral.
+## Estrutura do Projeto
 
-## Dados
+```text
+tigerover/
+├── server.py                   # Servidor web rápido e responsivo (Starlette + Uvicorn)
+├── app.py                      # Versão alternativa em Streamlit
+├── requirements.txt            # Dependências Python
+├── web/
+│   ├── index.html              # Interface responsiva (Dashboard + TigerOver Agent)
+│   └── vendor/                 # Plotly.js e RemixIcon locais
+├── assets/
+│   ├── tigerover_face.webp     # Mascote TigerOver
+│   ├── tigerover_face.png
+│   ├── logos/                  # Logos PNG das casas de aposta e do Brasileirão Série A
+│   └── clubes/                 # Escudos PNG dos 20 clubes da Série A 2025
+├── ai/
+│   ├── __init__.py
+│   └── claude_client.py        # Cliente Claude API (Visão + explicação educacional)
+├── ml/
+│   ├── __init__.py
+│   ├── treinar_modelo.py       # Treinamento do modelo (oficina_ML_grupo.ipynb)
+│   ├── modelo_ml.py            # Inferência ML + cálculo de overround, retenção por R$ 100 e -EV
+│   └── modelo_tigerover.pkl    # Artefato treinado (LinearRegression + LogisticRegression)
+├── dados/
+│   ├── BRA.csv                 # Base bruta (football-data.co.uk) usada no treino de ML
+│   ├── fato_odds_partida.csv   # Tabela fato do esquema estrela (1.678 linhas)
+│   ├── dim_casa_aposta.csv
+│   ├── dim_clube.csv
+│   ├── dim_resultado.csv
+│   └── dim_tempo.csv
+└── .streamlit/
+    ├── config.toml             # Tema escuro + laranja #F83800
+    └── secrets.toml            # Credenciais locais (protegido pelo .gitignore)
+```
 
-Fonte pública: [football-data.co.uk](https://www.football-data.co.uk/brazil.php) — Brasileirão 2025 (380 jogos).
-Os dados estão modelados em **esquema estrela** na pasta [`dados/`](dados/):
-
-| Arquivo | Papel |
-|---|---|
-| `fato_odds_partida.csv` | Tabela fato (uma linha = uma partida por casa de aposta) |
-| `dim_tempo.csv` | Dimensão tempo (data, mês, ano) |
-| `dim_clube.csv` | Dimensão clube (mandante/visitante) |
-| `dim_casa_aposta.csv` | Dimensão casa de aposta |
-| `dim_resultado.csv` | Dimensão resultado (mandante/empate/visitante) |
+---
 
 ## Como rodar localmente
 
+1. Instale as dependências:
+
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
 ```
 
-Abre em `http://localhost:8501`.
+2. (Opcional) Re-treine o modelo de Machine Learning a partir de `dados/BRA.csv`:
 
-## Publicação
+```bash
+python -m ml.treinar_modelo
+```
 
-Publicado gratuitamente no **Streamlit Community Cloud** a partir deste repositório
-(arquivo principal: `app.py`).
+3. Configure sua chave da API do Claude em `.streamlit/secrets.toml` (ou via variáveis de ambiente `ANTHROPIC_API_KEY` e `ANTHROPIC_WORKSPACE_ID` se sua chave tiver prefixo `sk-ant-usr-`):
+
+```toml
+ANTHROPIC_API_KEY = "sk-ant-..."
+ANTHROPIC_WORKSPACE_ID = "wrkspc_..."
+ANTHROPIC_MODEL = "claude-haiku-5-5"
+```
+
+4. Execute a plataforma web responsiva:
+
+```bash
+python server.py
+```
+
+Acesse em `http://127.0.0.1:8501`. *(Também é possível executar a versão alternativa em Streamlit via `streamlit run app.py`.)*
